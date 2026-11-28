@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ayam Gunting Boneless Crispy</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    background:#171717;
+    color:#fff;
+    font-family:Arial,sans-serif;
+}
+
+main{
+    max-width:520px;
+    margin:auto;
+    padding:15px;
+}
+
+img{
+    width:100%;
+    border-radius:14px;
+}
+
+h1{
+    text-align:center;
+    color:#ff9800;
+    margin-top:15px;
+}
+
+h2{
+    color:#ff9800;
+    margin-bottom:10px;
+}
+
+.card{
+    background:#292929;
+    border-radius:14px;
+    padding:15px;
+    margin-top:15px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 0;
+    border-bottom:1px solid #444;
+}
+
+.item:last-child{
+    border-bottom:none;
+}
+
+.qty{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+button{
+    border:none;
+    background:#ff7b00;
+    color:white;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+input,
+textarea,
+select{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    margin-bottom:8px;
+    border-radius:8px;
+    border:1px solid #555;
+    background:#3b3b3b;
+    color:white;
+}
+
+textarea{
+    resize:vertical;
+    min-height:70px;
+}
+
+.total{
+    font-size:24px;
+    font-weight:bold;
+    color:#ffb300;
+    margin-top:10px;
+}
+
+.send{
+    width:100%;
+    background:#16a34a;
+    padding:15px;
+    font-size:16px;
+    margin-top:15px;
+}
+
+.clear-btn{
+    width:100%;
+    background:#dc2626;
+    margin-top:10px;
+}
+
+footer{
+    text-align:center;
+    color:#aaa;
+    margin:20px 0;
+    font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<main>
+
+<img src="poster.jpg" alt="Poster Ayam Gunting">
+
+<h1>🍗 NAK ORDER AYAM GUNTING!</h1>
+
+<p style="text-align:center;margin-top:8px;">
+Rangup • Sedap • Puas Hati!
+</p>
+
+<div class="card">
+
+<h2>MENU KAMI</h2>
+
+<div class="item">
+<div>
+🌶️ Ayam Gunting Pedas<br>
+RM10.00
+</div>
+
+<div class="qty">
+<button onclick="change(0,-1)">−</button>
+<b id="q0">0</b>
+<button onclick="change(0,1)">+</button>
+</div>
+</div>
+
+<div class="item">
+<div>
+🍗 Ayam Gunting Original<br>
+RM10.00
+</div>
+
+<div class="qty">
+<button onclick="change(1,-1)">−</button>
+<b id="q1">0</b>
+<button onclick="change(1,1)">+</button>
+</div>
+</div>
+
+<div class="item">
+<div>
+🍫 Kek Batik<br>
+RM4.00
+</div>
+
+<div class="qty">
+<button onclick="change(2,-1)">−</button>
+<b id="q2">0</b>
+<button onclick="change(2,1)">+</button>
+</div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>MAKLUMAT PELANGGAN</h2>
+
+<input id="nama" placeholder="Nama pelanggan">
+
+<input id="telefon" placeholder="Contoh: 0123456789">
+
+<h2>CARA PENERIMAAN</h2>
+
+<select id="cara" onchange="update()">
+<option value="Delivery">🚗 Delivery (+RM1)</option>
+<option value="Pickup">🏠 Self Pickup (Percuma)</option>
+</select>
+
+<textarea
+id="alamat"
+placeholder="Masukkan alamat penghantaran"></textarea>
+
+<textarea
+id="catatan"
+placeholder="Catatan tambahan (jika ada)"></textarea>
+
+</div>
+
+<div class="card">
+
+<h2>RINGKASAN ORDER</h2>
+
+<div id="ringkasan">
+Belum pilih menu
+</div>
+
+<hr style="margin:10px 0;">
+
+<p>
+Caj penghantaran:
+<b id="caj">RM1.00</b>
+</p>
+
+<div class="total" id="jumlah">
+RM1.00
+</div>
+
+</div>
+
+<button class="send" onclick="sendOrder()">
+📱 HANTAR ORDER WHATSAPP
+</button>
+
+<button class="clear-btn" onclick="clearOrder()">
+🗑️ KOSONGKAN BAKUL
+</button>
+
+<footer>
+Terima kasih kerana menyokong kami ❤️
+</footer>
+
+</main>
+
+<script>
+
+const whatsappNumber = "60102254820";
+
+const prices = [10,10,4];
+
+const names = [
+    "Ayam Gunting Pedas",
+    "Ayam Gunting Original",
+    "Kek Batik"
+];
+
+let qty = [0,0,0];
+
+function change(index,value){
+
+    qty[index] = Math.max(
+        0,
+        qty[index] + value
+    );
+
+    document.getElementById(
+        "q" + index
+    ).textContent = qty[index];
+
+    update();
+}
+
+function update(){
+
+    let subtotal = qty.reduce(
+        (sum,q,i) => sum + q * prices[i],
+        0
+    );
+
+    let delivery =
+        document.getElementById("cara").value === "Delivery"
+        ? 1
+        : 0;
+
+    document.getElementById("caj").textContent =
+        "RM" + delivery.toFixed(2);
+
+    document.getElementById("jumlah").textContent =
+        "RM" + (subtotal + delivery).toFixed(2);
+
+    let summary = names
+    .map((name,i)=>
+        qty[i]
+        ? `${name} × ${qty[i]} = RM${(qty[i]*prices[i]).toFixed(2)}`
+        : ""
+    )
+    .filter(Boolean)
+    .join("<br>");
+
+    document.getElementById("ringkasan").innerHTML =
+        summary || "Belum pilih menu";
+
+    let alamat =
+        document.getElementById("alamat");
+
+    if(
+        document.getElementById("cara").value
+        === "Delivery"
+    ){
+        alamat.style.display = "block";
+    }else{
+        alamat.style.display = "none";
+        alamat.value = "";
+    }
+}
+
+function clearOrder(){
+
+    qty = [0,0,0];
+
+    for(let i=0;i<3;i++){
+        document.getElementById(
+            "q"+i
+        ).textContent = "0";
+    }
+
+    update();
+}
+
+function sendOrder(){
+
+    let nama =
+    document.getElementById("nama").value.trim();
+
+    let telefon =
+    document.getElementById("telefon").value.trim();
+
+    let cara =
+    document.getElementById("cara").value;
+
+    let alamat =
+    document.getElementById("alamat").value.trim();
+
+    let catatan =
+    document.getElementById("catatan").value.trim();
+
+    if(!nama){
+        alert("Sila masukkan nama.");
+        return;
+    }
+
+    if(!telefon){
+        alert("Sila masukkan nombor telefon.");
+        return;
+    }
+
+    const phoneRegex = /^01[0-9]{8,9}$/;
+
+    if(!phoneRegex.test(telefon)){
+        alert("Masukkan nombor telefon Malaysia yang sah.");
+        return;
+    }
+
+    if(!qty.some(q => q > 0)){
+        alert("Sila pilih sekurang-kurangnya satu menu.");
+        return;
+    }
+
+    if(
+        cara === "Delivery" &&
+        !alamat
+    ){
+        alert("Sila masukkan alamat penghantaran.");
+        return;
+    }
+
+    let subtotal =
+    qty.reduce(
+        (sum,q,i)=>sum + q * prices[i],
+        0
+    );
+
+    let caj =
+    cara === "Delivery"
+    ? 1
+    : 0;
+
+    let msg =
+`🍗 PESANAN BARU AYAM GUNTING BONELESS CRISPY
+
+👤 Nama: ${nama}
+📞 Telefon: ${telefon}
+
+🛒 SENARAI PESANAN
+`;
+
+    qty.forEach((q,i)=>{
+
+        if(q>0){
+
+            msg +=
+            `• ${names[i]} x ${q} = RM${(q*prices[i]).toFixed(2)}
+`;
+
+        }
+
+    });
+
+    msg += `
+🚚 Cara Penerimaan: ${cara}
+`;
+
+    if(cara === "Delivery"){
+        msg += `📍 Alamat: ${alamat}
+`;
+    }
+
+    msg += `
+💰 Caj Penghantaran: RM${caj.toFixed(2)}
+💵 Jumlah Bayaran: RM${(subtotal+caj).toFixed(2)}
+
+📝 Catatan: ${catatan || "Tiada"}
+`;
+
+    const whatsappURL =
+        `https://wa.me/${whatsappNumber}?text=` +
+        encodeURIComponent(msg);
+
+    window.open(
+        whatsappURL,
+        "_blank"
+    );
+
+}
+
+update();
+
+</script>
+
+</body>
+</html>
